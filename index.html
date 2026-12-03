@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Mille di Garibaldi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobria, da aula: il quadro parla, il testo si legge.
+   IDEA: la sala di un museo del Risorgimento: tela sulla parete scura, cartellino e pagina stampata accanto.
+   PICTURE: il dipinto a tutta altezza, a sinistra; a destra la lettura su carta bianca.
+   COLOUR and TYPE: parete scura #17130f, carta bianca, rosso garibaldino #c8261c; Archivo per le etichette, Spectral per i testi.
+   LAYOUT: proiezione = deck orizzontale 16:9 a schermo pieno; #studente = una colonna per smartphone. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#14110e);--ink:light-dark(#1b1714,#efe9e2);--card:light-dark(#fff,#1f1a16);--line:light-dark(#e2ddd6,#3a332c);--mute:light-dark(#6b625a,#a89e93);--red:#c8261c;--wall:#17130f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- PROIEZIONE ---------- */
+#proj{position:fixed;inset:0;background:var(--wall);color:#efe9e2}
+.deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);padding:clamp(16px,2.6vw,44px) clamp(16px,2.6vw,44px) 76px}
+.canvas{display:flex;flex-direction:column;gap:12px;height:100%}
+.frame{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.frame img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 6px #2a221b,0 0 0 8px #5a4632}
+.label{font-size:clamp(13px,1.05vw,17px);line-height:1.35;color:#cfc6bb;border-left:3px solid var(--red);padding-left:12px}
+.label b{color:#fff;font-weight:600}
+.page{background:#fff;color:#1b1714;border-radius:4px;display:flex;flex-direction:column;min-height:0;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.page header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:clamp(14px,1.6vw,24px) clamp(18px,2vw,32px) 10px;border-bottom:1px solid #e6e0d8}
+.page h2{margin:0;font-weight:800;font-size:clamp(22px,2.2vw,36px);line-height:1.05}
+.page h2 span{color:var(--red)}
+.tools{display:flex;gap:6px}
+.tools button{width:40px;height:40px;border:1px solid #d8d1c7;background:#fff;color:#1b1714;border-radius:6px;font-weight:600}
+.text{flex:1;overflow-y:auto;padding:clamp(14px,1.6vw,24px) clamp(18px,2vw,32px) 28px;font:var(--fs,clamp(17px,1.45vw,26px))/1.5 Spectral,Georgia,serif}
+.text p{margin:0 0 .7em;text-wrap:pretty}
+.cover{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+.cover .kicker{font-weight:600;color:#cfc6bb;font-size:clamp(15px,1.3vw,22px);margin:0 0 10px}
+.cover h1{font-weight:800;font-size:clamp(44px,6vw,104px);line-height:1;margin:0 0 18px;text-wrap:balance}
+.cover h1 em{font-style:normal;color:var(--red)}
+.cover .meta{font-size:clamp(16px,1.5vw,26px);color:#efe9e2;margin:0}
+.strip{display:flex;gap:8px;margin-top:clamp(20px,3vw,44px);height:clamp(70px,11vh,130px)}
+.strip img{height:100%;width:auto;flex:0 1 auto;object-fit:cover;border:2px solid #5a4632}
+.qrbox{justify-self:center;background:#fff;color:#1b1714;border-radius:8px;padding:clamp(16px,2vw,28px);text-align:center;max-width:460px;width:100%}
+.qrbox .qr{display:flex;justify-content:center;margin:0 auto 14px}
+.qrbox .qr img,.qrbox .qr canvas{width:min(32vh,320px)!important;height:auto!important}
+.qrbox strong{display:block;font-size:clamp(18px,1.7vw,28px);margin-bottom:4px}
+.qrbox small{display:block;color:#6b625a;font-size:13px;overflow-wrap:anywhere}
+.bar{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;gap:10px;padding:0 clamp(12px,2.6vw,44px);background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.bar button{height:44px;min-width:44px;padding:0 14px;border:1px solid #5a4e43;background:#241e19;color:#efe9e2;border-radius:6px}
+.bar .count{font-variant-numeric:tabular-nums;color:#cfc6bb;margin-right:auto}
+.dots{display:flex;gap:6px;margin-right:12px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#4a4036}
+.dots i.on{background:var(--red)}
+.miniqr{position:fixed;right:clamp(12px,2.6vw,44px);top:clamp(12px,2vw,28px);background:#fff;padding:8px;border-radius:6px;display:none}
+.miniqr.show{display:block}
+.miniqr img,.miniqr canvas{width:110px!important;height:auto!important;display:block}
+@media(max-width:820px){.slide{grid-template-columns:1fr;grid-template-rows:minmax(0,45%) minmax(0,1fr);padding-bottom:70px}.cover{grid-template-rows:auto auto}.strip{display:none}}
+
+/* ---------- STUDENTE ---------- */
+#stud{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.shead{padding:28px 0 18px;border-bottom:3px solid var(--red);margin-bottom:18px}
+.shead p{margin:0;color:var(--mute);font-size:14px}
+.shead h1{margin:4px 0 6px;font-size:32px;line-height:1.05;font-weight:800}
+.size{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.size button{width:44px;height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.card .top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;align-items:center}
+.card .top img{width:96px;height:96px;object-fit:cover;border-radius:6px;background:var(--line)}
+.card h2{margin:0 0 2px;font-size:20px;font-weight:800}
+.card h2 span{color:var(--red)}
+.card .cap{font-size:14px;line-height:1.35;color:var(--mute);margin:0}
+.open{display:block;width:calc(100% - 28px);margin:0 14px 14px;min-height:48px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:600;font-size:16px}
+.open[aria-expanded=true]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.reading{padding:4px 18px 18px;font:var(--sfs,18px)/1.6 Spectral,Georgia,serif;border-top:1px solid var(--line)}
+.reading p{margin:.8em 0 0}
+.reading .big{width:100%;border-radius:6px;margin-top:14px;display:block}
+.foot{color:var(--mute);font-size:13px;text-align:center;margin-top:24px}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="proj" hidden>
+  <div class="deck" id="deck"></div>
+  <div class="miniqr" id="miniqr" title="QR per gli studenti"></div>
+  <div class="bar">
+    <span class="count" id="count"></span>
+    <span class="dots" id="dots"></span>
+    <button id="qrBtn" title="Mostra/nascondi QR (tasto Q)">QR</button>
+    <button id="prev" aria-label="Slide precedente">&larr;</button>
+    <button id="next" aria-label="Slide successiva">&rarr;</button>
+    <button id="fs" title="Schermo intero (tasto F)">Schermo intero</button>
+  </div>
+</div>
+
+<main id="stud" hidden>
+  <div class="shead">
+    <p>Lezione di Alessandro Bonvini (Università di Salerno) · 4 dicembre 2026</p>
+    <h1>I Mille di Garibaldi</h1>
+    <p>Apri la lettura che indica il docente.</p>
+    <div class="size">Testo <button id="sMinus" aria-label="Testo più piccolo">A−</button><button id="sPlus" aria-label="Testo più grande">A+</button></div>
+  </div>
+  <div id="cards"></div>
+  <p class="foot">Liceo Classico “G.B. Vico” · Chieti</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+// Link che gli studenti aprono dal QR (URL dell'artefatto + #studente)
+// Fuori da claude.ai (es. GitHub Pages) il QR usa l'indirizzo della pagina stessa.
+const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const STUDENT_URL = (!inFrame && /^https?:$/.test(location.protocol))
+  ? location.origin + location.pathname + '#studente'
+  : "https://claude.ai/artifact/MMdJULriCqG1ahds8WkgJw#studente";
+
+const L = [
+ {img:"img/1.jpg", autore:"Gerolamo Induno", opera:"Spedizione dei Mille. Il generale Garibaldi con Sirtori e Bixio si imbarca a Quarto", luogo:"Palazzo Moriggia, Milano",
+  t:[`«Le ciance saranno finite. Se ne intesero tante che parevano persino accuse. – Tutta Sicilia è in armi; il Piemonte non si può muovere; ma Garibaldi? – Trentamila insorti accerchiano Palermo: non aspettano che un capo, Lui! Ed egli se ne sta chiuso in Caprera? – No, è in Genova. – E allora perché non parte? – Ma Nizza ceduta? dicevano alcuni. E altri più generosi: – Che Nizza? Partirà col cuore afflitto, ma Garibaldi non lascerà la Sicilia senza aiuto. […]`,
+     `Poco fa, parlavo di quest’impresa coll’avvocato Petitbon. Egli che l’anno scorso, nella caserma dei cavalleggieri d’Aosta, pregava con noi che nascesse la rivoluzione nel Pontificio o nel Napoletano, dacché Villafranca aveva troncata la guerra in Lombardia, non potrà venire con noi, e si affligge. Ha la madre ammalata. Ci lasciammo colla promessa di rivederci domani, e se ne andò lento e scorato, per via dei Genovesi.`,
+     `Mentre io stavo a guardarlo, mi venivano di lontano, per la notte, rumori d’ascie e di martelli. E li odo ancora. Ma i cittadini non si lagneranno della molestia, perché la fretta è molta. Si lavora anche di notte a piantare abetelle, a formar palchi, a curvar archi trionfali, per la venuta di re Vittorio. Verrà dunque il Re desiderato fra questo popolo, che, ora sei anni, vide cadere Carlo terzo duca, pugnalato in mezzo alla via»`]},
+ {img:"img/2.jpg", autore:"Silvestro Lega", opera:"Ritratto di Giuseppe Garibaldi", luogo:"Museo Civico “Don Giovanni Verità”",
+  t:[`«E’ un uomo sui 40 anni, di mezzana statura abbastanza proporzionata, con lunghi capelli biondi, occhi cilestri, e col naso, la fronte ed il mento greco; può dirsi tipo di vera bellezza. Porta lunga la barba; il suo vestire ordinario è una redingota stretta al corpo ed abbottonata senza alcun’insegna militare. Le sue mosse sono preziose, la sua voce armonica, somiglia ad un canto.`,
+     `Nello stato normale di vita sembra piuttosto un uomo di calcolo che d’immaginazione; ma se intende le parole d’indipendenza e d’Italia, allora egli si scuote come un vulcano, getta fiamme e spande la sua lava. Giammai fu visto, se non nella pugna, indossare armi; venuto il momento, snudata la spada che prima gli viene alle mani, ne getta il fodero e si caccia contro il nemico»`]},
+ {img:"img/3.jpg", autore:"Gerolamo Induno", opera:"La sentinella garibaldina", luogo:"Museo Nazionale del Risorgimento, Torino",
+  t:[`«Si odono tutti i dialetti dell’alta Italia, però i Genovesi e i Lombardi devono essere i più. All’aspetto, ai modi e anche ai discorsi la maggior parte sono gente colta. Vi sono alcuni che indossano divise da soldato: in generale veggo faccie fresche, capelli biondi o neri, gioventù e vigore. Teste grigie ve ne sono parecchie; ne vidi anche cinque o sei affatto canute; ho notato sin da stamane qualche mutilato. Certo sono vecchi patriotti, stati a tutti i moti da trent’anni in qua.`,
+     `– Anche tu sei qui? esclamava uno abbracciando un amico: non eri a Parigi?<br>– Arrivai ieri sera –<br>– A tempo per venir con noi?<br>– E avreste voluto fare senza di me?`,
+     `Mi parve una vantazione che stesse male: ma l’aria del giovinotto elegante era tanto semplice e sicura! Non domando mai d’uno chi sia, poi me ne pento. Fino ad ora non conosco che Airenta, dei nuovi. Egli, mentre scrivo, dorme lungo disteso, colla testa appoggiata alla sua sacca, vicino ai miei piedi»`]},
+ {img:"img/4.jpg", autore:"Giovanni Fattori", opera:"Garibaldi a Palermo", luogo:"Collezione privata",
+  t:[`«Ci riunimmo in famiglia per la colazione che venne anticipata di quasi due ore, secondo il vecchio ed aureo proverbio che dice: “Chi ha tempo non aspetti tempo”. Eravamo a tavola da pochi minuti, quando la vedetta appollaiata sull’albero maestro del nostro legno accennò la terra. Un grido festoso salutò quell’annunzio: fu un abbracciarsi, un agitar di berretti, un’ebrezza indescrivibile. Ben potea dirsi col Tasso: <em>Ecco da mille voci unitamente Gerusalemme salutar si sente</em>. […]`,
+     `In quel punto, io stavo accanto a lui, sulla passerella, e gli reggevo il gran cannocchiale, ch’ei mi chiedeva, di quando in quando, per vedere il fatto suo, cioè per guardare i legni del Borbone, che s’andavano avvicinando sempre più. Mentre egli guardava sul mare, io volsi gli occhi a terra, e non scorgendo segni di rivoluzione, né alcun indizio della padronanza dei famosi insorti, mi accòrsi subito che se Dio e le nostre mani non ci aiutavano, potevamo chiamarci fritti»`]},
+ {img:"img/5.jpg", autore:"Arturo Badodi", opera:"La battaglia di Milazzo, 20 luglio 1860", luogo:"Palazzo Moriggia, Milano",
+  t:[`«Non vale il pretesto della mancanza d’armi, noi avremo fucili, ma per ora un’arma qualunque ci basta – impugnata dalla destra d’un valoroso –. I Municipi provvederanno ai bimbi, alle donne, ed ai vecchi derelitti. – All’armi tutti! La Sicilia insegnerà ancora una volta come si libera un paese dagli oppressori, colla potente volontà d’un popolo unito. Siciliani – Soldati della libertà Italiana! Con dei compagni come voi, io posso tentare ogni impresa. Io conto nelle nostre fatali bajonette, degne di uomini appartenenti ad una causa migliore e ciò conferma quanto saremo capaci di fare nel giorno in cui l’italiana famiglia sia serrata tutta intorno al Vessillo glorioso di redenzione.`,
+     `Domani il continente italiano sarà parato a festa per la vittoria dei suoi liberi figli –. Io segnalerò al nostro paese il nome dei Prodi, Le vostre madri, le vostre amanti, usciranno nelle vie a fronte alta e radiante – Fratelli! combattiamo nelle prime file per la santa causa Italiana»`]},
+ {img:"img/6.jpg", autore:"F.W. Schwarz", opera:"Ingresso di Garibaldi a Napoli", luogo:"Museo Civico di Castel Nuovo, Napoli",
+  t:[`«Figlio del popolo, è con vero rispetto ed amore che io mi presento a questo nobile ed imponente centro di popolazioni italiane, che molti secoli di dispotismo non hanno potuto umiliare, né ridurre a piegare il ginocchio al Cospetto della tirannia. Il primo bisogno dell’Italia era la concordia, per raggiungere l’unità della grande famiglia italiana; oggi la Provvidenza ha provveduto alla concordia con la sublime unanimità di tutte le provincie per la ricostituzione nazionale: per l’unità, essa diede al nostro Paese VITTORIO EMANUELE, che noi da questo momento possiamo chiamare il vero Padre della Patria italiana. VITTORIO EMANUELE, modello de’ Sovrani, inculcherà a’ suoi discendenti il loro dovere per la prosperità di un popolo, che lo elesse a capitanarlo con frenetica devozione.`,
+     `I sacerdoti italiani consci della loro missione hanno, per garentia del rispetto con cui saranno trattati, lo slancio, il patriottismo, il contegno veramente cristiano dei numerosi loro confratelli, che da’ benemeriti monaci della Gancia a’ generosi sacerdoti del continente napolitano noi abbiamo veduti alla testa de’ nostri militi sfidare i maggiori pericoli delle battaglie.`,
+     `Lo ripeto, la concordia è la prima necessità dell’Italia. Dunque i dissenzienti di una volta, che ora sinceramente vogliano portar la loro pietra al patrio edifizio, noi li accoglieremo come fratelli. Infine rispettando la casa altrui, noi vogliamo essere padroni in casa nostra, piaccia o non piaccia a’ prepotenti della terra».`]},
+ {img:"img/7.jpg", autore:"Pietro Aldi", opera:"L’incontro di Teano", luogo:"Museo Civico di Siena",
+  t:[`«L’accolgo con quelli stessi sentimenti, che l’hanno dettata. Appena io potrò legalmente, per la pubblicazione del risultato del plebiscito, assumere il Governo, provvederò sui due argomenti dei quali ella, a ragione, si preoccupa. Senza stabilire ora le forme precise dei decreti, ella, caro Generale, non può dubitare della mia giustizia ed equità, riconoscente verso tutti quelli che hanno cooperato, col consiglio e colle armi, al trionfo della causa nazionale per la quale soltanto, e non per personale ambizione, ho combattuto e combatto.`,
+     `Lei, signor Generale, conosce il mio animo, come io conosco il suo; e quindi non credo di aver bisogno di abbondare in parole per ripeterle i sentimenti coi quali le stringo la mano»`]}
+];
+
+const paras = a => a.map(p => `<p>${p}</p>`).join('');
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function makeQR(el, size){
+  if (!el || el.dataset.done) return;
+  if (STUDENT_URL.startsWith('__') || typeof QRCode === 'undefined'){ el.textContent = 'QR non disponibile'; return; }
+  new QRCode(el, {text: STUDENT_URL, width: size, height: size, colorDark:'#17130f', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M});
+  el.dataset.done = '1';
+}
+
+/* ---------- proiezione ---------- */
+function buildProj(){
+  const deck = document.getElementById('deck');
+  const cover = `<section class="slide cover" aria-label="Copertina">
+    <div>
+      <p class="kicker">Lezione · Letture e immagini</p>
+      <h1>I Mille di <em>Garibaldi</em></h1>
+      <p class="meta">Alessandro Bonvini (Università di Salerno)<br>4 dicembre 2026</p>
+      <div class="strip">${L.map(x=>`<img src="${x.img}" alt="">`).join('')}</div>
+    </div>
+    <div class="qrbox"><div class="qr" id="bigqr"></div><strong>Inquadra il QR</strong>Sul telefono troverai le sette letture: apri quella che proiettiamo.<small id="urlTxt"></small></div>
+  </section>`;
+  const slides = L.map((x,i)=>`<section class="slide" aria-label="Lettura ${i+1}">
+    <div class="canvas">
+      <div class="frame"><img src="${x.img}" alt="${x.autore}, ${x.opera}" loading="lazy"></div>
+      <div class="label"><b>${x.autore}</b>, <i>${x.opera}</i> · ${x.luogo}</div>
+    </div>
+    <article class="page">
+      <header><h2>Lettura <span>${i+1}</span></h2>
+        <div class="tools"><button data-fs="-1" aria-label="Testo più piccolo">A−</button><button data-fs="1" aria-label="Testo più grande">A+</button></div>
+      </header>
+      <div class="text">${paras(x.t)}</div>
+    </article>
+  </section>`).join('');
+  deck.innerHTML = cover + slides;
+  document.getElementById('urlTxt').textContent = STUDENT_URL.startsWith('__') ? '' : STUDENT_URL;
+  const n = L.length + 1;
+  document.getElementById('dots').innerHTML = Array.from({length:n},()=>'<i></i>').join('');
+  const dots = [...document.querySelectorAll('#dots i')];
+  let cur = 0;
+  const go = i => { cur = Math.max(0, Math.min(n-1, i)); deck.children[cur].scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline:'start', block:'nearest'}); };
+  const upd = () => {
+    cur = Math.round(deck.scrollLeft / deck.clientWidth);
+    document.getElementById('count').textContent = cur === 0 ? 'Copertina' : `Lettura ${cur} di ${L.length}`;
+    dots.forEach((d,j)=>d.classList.toggle('on', j===cur));
+  };
+  deck.addEventListener('scroll', () => requestAnimationFrame(upd), {passive:true});
+  window.addEventListener('resize', () => go(cur));
+  document.getElementById('prev').onclick = () => go(cur-1);
+  document.getElementById('next').onclick = () => go(cur+1);
+  const mini = document.getElementById('miniqr');
+  const toggleQR = () => { makeQR(mini, 220); mini.classList.toggle('show'); };
+  document.getElementById('qrBtn').onclick = toggleQR;
+  const fsBtn = document.getElementById('fs');
+  const toggleFS = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); } catch(e){} };
+  fsBtn.onclick = toggleFS;
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('proj').hidden) return;
+    if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); go(cur+1); }
+    else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); go(cur-1); }
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(n-1);
+    else if (e.key === 'q' || e.key === 'Q') toggleQR();
+    else if (e.key === 'f' || e.key === 'F') toggleFS();
+  });
+  // dimensione del testo sulle slide
+  let fs = parseFloat(store.get('mille-fs')) || 0;
+  const applyFS = () => document.documentElement.style.setProperty('--fs', fs ? `calc(clamp(17px,1.45vw,26px) + ${fs*2}px)` : '');
+  applyFS();
+  deck.addEventListener('click', e => { const b = e.target.closest('[data-fs]'); if (!b) return; fs = Math.max(-3, Math.min(6, fs + +b.dataset.fs)); store.set('mille-fs', fs); applyFS(); });
+  makeQR(document.getElementById('bigqr'), 320);
+  upd();
+}
+
+/* ---------- studente ---------- */
+function buildStud(){
+  const box = document.getElementById('cards');
+  box.innerHTML = L.map((x,i)=>`<section class="card" id="lettura-${i+1}">
+    <div class="top"><img src="${x.img}" alt="" loading="lazy">
+      <div><h2>Lettura <span>${i+1}</span></h2><p class="cap">${x.autore}, <i>${x.opera}</i></p></div></div>
+    <button class="open" aria-expanded="false" aria-controls="r${i+1}">Leggi il testo</button>
+    <div class="reading" id="r${i+1}" hidden>${paras(x.t)}<img class="big" src="${x.img}" alt="${x.autore}, ${x.opera}" loading="lazy"><p class="cap">${x.autore}, <i>${x.opera}</i> · ${x.luogo}</p></div>
+  </section>`).join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.open'); if (!b) return;
+    const r = document.getElementById(b.getAttribute('aria-controls'));
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open); r.hidden = !open;
+    b.textContent = open ? 'Chiudi il testo' : 'Leggi il testo';
+    if (open) b.closest('.card').scrollIntoView({block:'start'});
+  });
+  let s = parseFloat(store.get('mille-sfs')) || 18;
+  const apply = () => document.documentElement.style.setProperty('--sfs', s + 'px');
+  apply();
+  document.getElementById('sMinus').onclick = () => { s = Math.max(15, s-2); store.set('mille-sfs', s); apply(); };
+  document.getElementById('sPlus').onclick = () => { s = Math.min(28, s+2); store.set('mille-sfs', s); apply(); };
+}
+
+let built = {};
+function route(){
+  const stud = location.hash === '#studente';
+  document.getElementById('proj').hidden = stud;
+  document.getElementById('stud').hidden = !stud;
+  if (stud && !built.s){ buildStud(); built.s = 1; }
+  if (!stud && !built.p){ buildProj(); built.p = 1; }
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
